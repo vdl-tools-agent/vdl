@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>منزّل الفيديوهات</title>
+<style>
+  :root{
+    --bg:#f4f5f9; --card:#ffffff; --ink:#101828; --muted:#667085;
+    --line:#e6e8f0; --accent:#6c4cf1; --accent-soft:#efeaff; --ok:#0f9d58; --bad:#d92d20;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink); min-height:100dvh;
+    font-family:"Segoe UI","Tahoma","Noto Kufi Arabic","Cairo",system-ui,sans-serif;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+  header{display:flex;align-items:center;gap:12px;margin:8px 0 18px}
+  .logo{
+    width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#6c4cf1,#a78bfa);
+    display:grid;place-items:center;color:#fff;font-size:22px;flex:0 0 auto;
+    box-shadow:0 6px 18px rgba(108,76,241,.28)
+  }
+  h1{font-size:20px;margin:0;font-weight:700;letter-spacing:0}
+  .sub{color:var(--muted);font-size:13px;margin-top:3px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;
+        box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  .card + .card{margin-top:14px}
+  label.lbl{display:block;font-size:13px;color:var(--muted);margin:0 2px 8px}
+  .inputrow{display:flex;gap:8px;flex-direction:column}
+  input[type=url],input[type=text]{
+    width:100%;padding:14px 14px;border-radius:13px;border:1px solid var(--line);
+    background:#fbfbfe;font-size:16px;font-family:inherit;color:var(--ink);direction:ltr;text-align:left
+  }
+  input:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  button{font-family:inherit;font-size:16px;font-weight:600;border:0;border-radius:13px;
+         padding:14px 18px;cursor:pointer;transition:transform .06s ease,opacity .15s}
+  button:active{transform:scale(.985)}
+  .btn-primary{background:var(--accent);color:#fff;width:100%}
+  .btn-primary[disabled]{opacity:.55;cursor:default}
+  .btn-ghost{background:#f2f3f8;color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    border:1px solid var(--line);background:#fbfbfe;color:var(--ink);
+    padding:11px 16px;border-radius:999px;font-size:15px;font-weight:600;cursor:pointer;
+    min-height:44px;display:inline-flex;align-items:center;gap:6px
+  }
+  .chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:#4b2fd0}
+  .meta{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+  .thumb{width:132px;height:78px;border-radius:12px;object-fit:cover;background:#e9eaf2;flex:0 0 auto}
+  .title{font-size:15px;font-weight:700;line-height:1.45;margin:0 0 6px;
+         display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .who{font-size:12.5px;color:var(--muted)}
+  .field{margin-bottom:16px}
+  .field:last-child{margin-bottom:0}
+  .row-2{display:grid;grid-template-columns:1fr;gap:10px}
+  .bar{height:10px;border-radius:999px;background:#eceef6;overflow:hidden;margin:12px 0 8px}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6c4cf1,#a78bfa);
+           border-radius:999px;transition:width .3s ease}
+  .status{font-size:13.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+  .ok{color:var(--ok);font-weight:700}
+  .err{color:var(--bad);font-size:14px;line-height:1.6}
+  .save{display:block;text-align:center;background:var(--ok);color:#fff;text-decoration:none;
+        padding:15px;border-radius:13px;font-weight:700;margin-top:12px}
+  .hint{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:12px}
+  .hidden{display:none !important}
+  .spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;
+        border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:-3px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  footer{margin-top:22px;text-align:center;font-size:12px;color:#98a2b3;line-height:1.7}
+  @media(min-width:600px){
+    .wrap{padding:32px 24px 64px}
+    h1{font-size:23px}
+    .inputrow{flex-direction:row}
+    .inputrow input{flex:1}
+    .inputrow .btn-primary{width:auto;padding-inline:26px;white-space:nowrap}
+    .row-2{grid-template-columns:1fr 1fr}
+    .thumb{width:168px;height:96px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">⬇</div>
+    <div>
+      <h1>منزّل الفيديوهات</h1>
+      <div class="sub">حط أي لينك، اختار فيديو أو صوت، نزّله على الجهاز اللي إنت فاتح عليه</div>
+    </div>
+  </header>
+
+  <section class="card">
+    <label class="lbl" for="url">لينك الفيديو</label>
+    <div class="inputrow">
+      <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+             placeholder="https://www.youtube.com/watch?v=...">
+      <button class="btn-primary" id="go">هات الاختيارات</button>
+    </div>
+    <div class="hint" id="hintTop"></div>
+  </section>
+
+  <section class="card hidden" id="pick">
+    <div class="meta">
+      <img class="thumb" id="thumb" alt="" referrerpolicy="no-referrer">
+      <div style="min-width:0">
+        <p class="title" id="title"></p>
+        <div class="who" id="who"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="lbl">عايز إيه؟</label>
+      <div class="chips" id="modeChips">
+        <button class="chip" data-mode="video" aria-pressed="true">فيديو</button>
+        <button class="chip" data-mode="audio" aria-pressed="false">صوت بس</button>
+      </div>
+    </div>
+
+    <div class="field" id="qualityField">
+      <label class="lbl">الجودة</label>
+      <div class="chips" id="qualityChips"></div>
+    </div>
+
+    <div class="field">
+      <label class="lbl">الصيغة</label>
+      <div class="chips" id="formatChips"></div>
+    </div>
+
+    <button class="btn-primary" id="dl">حمّل</button>
+    <div class="hidden" id="prog">
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="status"><span id="stText">بنجهّز…</span><span id="stPct"></span></div>
+      <a class="save hidden" id="save" href="#">احفظ الملف على الجهاز</a>
+      <div class="err hidden" id="errBox"></div>
+      <div class="hint hidden" id="afterHint">لو التحميل ما بدأش لوحده، دوس على الزرار الأخضر.</div>
+    </div>
+  </section>
+
+  <footer>
+    البرنامج شغّال على جهازك، والملفات بتتنزّل من نفس جهازك.<br>
+    الملفات بتتمسح من السيرفر بعد 6 ساعات.
+  </footer>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const el = {
+  url: $('#url'), go: $('#go'), pick: $('#pick'), thumb: $('#thumb'), title: $('#title'),
+  who: $('#who'), modeChips: $('#modeChips'), qualityField: $('#qualityField'),
+  qualityChips: $('#qualityChips'), formatChips: $('#formatChips'), dl: $('#dl'),
+  prog: $('#prog'), barFill: $('#barFill'), stText: $('#stText'), stPct: $('#stPct'),
+  save: $('#save'), errBox: $('#errBox'), hintTop: $('#hintTop'), afterHint: $('#afterHint')
+};
+
+let state = { mode: 'video', quality: 'best', format: 'mp4', info: null, job: null, timer: null };
+
+function fmtDuration(s){
+  if(!s && s !== 0) return '';
+  s = Math.round(s);
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+  return (h ? h + ':' : '') + String(m).padStart(h?2:1,'0') + ':' + String(sec).padStart(2,'0');
+}
+function fmtBytes(b){
+  if(!b) return '';
+  const u = ['بايت','كيلو','ميجا','جيجا']; let i = 0; let n = b;
+  while(n >= 1024 && i < u.length-1){ n /= 1024; i++; }
+  return n.toFixed(n < 10 && i > 0 ? 1 : 0) + ' ' + u[i];
+}
+function setBusy(b){
+  el.go.disabled = b;
+  el.go.innerHTML = b ? '<span class="spin"></span> بنجيب…' : 'هات الاختيارات';
+}
+function showErr(msg){
+  el.errBox.textContent = msg;
+  el.errBox.classList.remove('hidden');
+}
+
+el.go.addEventListener('click', loadInfo);
+el.url.addEventListener('keydown', (e) => { if(e.key === 'Enter') loadInfo(); });
+
+async function loadInfo(){
+  const url = el.url.value.trim();
+  if(!url){ el.url.focus(); return; }
+  el.errBox.classList.add('hidden');
+  el.hintTop.textContent = '';
+  setBusy(true);
+  el.pick.classList.add('hidden');
+  try{
+    const r = await fetch('/api/info', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ url })
+    });
+    const data = await r.json();
+    if(data.error){ el.hintTop.innerHTML = '<span class="err">' + data.error + '</span>'; setBusy(false); return; }
+    state.info = data.info;
+    renderInfo(data.info);
+  }catch(e){
+    el.hintTop.innerHTML = '<span class="err">مش قادر أوصل للبرنامج. اتأكد إنه لسه شغّال.</span>';
+  }
+  setBusy(false);
+}
+
+function renderInfo(info){
+  el.title.textContent = info.title || 'فيديو';
+  const bits = [];
+  if(info.uploader) bits.push(info.uploader);
+  if(info.duration) bits.push(fmtDuration(info.duration));
+  if(info.extractor) bits.push(info.extractor);
+  el.who.textContent = bits.join(' · ');
+  if(info.thumbnail){ el.thumb.src = info.thumbnail; el.thumb.style.display = ''; }
+  else { el.thumb.removeAttribute('src'); el.thumb.style.display = 'none'; }
+
+  // qualities
+  const hs = (info.heights || []).filter(h => h >= 144);
+  const uniq = [...new Set(hs)].sort((a,b) => b-a);
+  const opts = uniq.map(h => ({ v: String(h), label: h + 'p' }));
+  opts.push({ v:'best', label:'أعلى جودة' });
+  el.qualityChips.innerHTML = '';
+  opts.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = o.label; b.dataset.q = o.v;
+    b.setAttribute('aria-pressed', String(i === 0));
+    b.addEventListener('click', () => {
+      state.quality = o.v;
+      [...el.qualityChips.children].forEach(c => c.setAttribute('aria-pressed', String(c === b)));
+    });
+    el.qualityChips.appendChild(b);
+  });
+  state.quality = opts[0] ? opts[0].v : 'best';
+
+  setMode('video');
+  el.pick.classList.remove('hidden');
+  el.prog.classList.add('hidden');
+  el.pick.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function setMode(mode){
+  state.mode = mode;
+  [...el.modeChips.children].forEach(c =>
+    c.setAttribute('aria-pressed', String(c.dataset.mode === mode)));
+  el.qualityField.classList.toggle('hidden', mode === 'audio');
+  el.formatChips.innerHTML = '';
+  const fmts = mode === 'audio' ? ['mp3','m4a'] : ['mp4'];
+  fmts.forEach((f, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = f.toUpperCase(); b.dataset.f = f;
+    b.setAttribute('aria-pressed', String(i === 0));
+    b.addEventListener('click', () => {
+      state.format = f;
+      [...el.formatChips.children].forEach(c => c.setAttribute('aria-pressed', String(c === b)));
+    });
+    el.formatChips.appendChild(b);
+  });
+  state.format = fmts[0];
+}
+
+[...el.modeChips.children].forEach(b =>
+  b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+el.dl.addEventListener('click', async () => {
+  const url = el.url.value.trim();
+  if(!url) return;
+  el.errBox.classList.add('hidden');
+  el.save.classList.add('hidden');
+  el.afterHint.classList.add('hidden');
+  el.prog.classList.remove('hidden');
+  el.barFill.style.width = '0%';
+  el.stText.textContent = 'بنجهّز…';
+  el.stPct.textContent = '';
+  el.dl.disabled = true;
+  try{
+    const r = await fetch('/api/download', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ url, mode: state.mode, quality: state.quality, format: state.format })
+    });
+    const data = await r.json();
+    if(data.error){ showErr(data.error); el.dl.disabled = false; return; }
+    state.job = data.id;
+    poll();
+  }catch(e){
+    showErr('مش قادر أبدأ التحميل. جرّب تاني.');
+    el.dl.disabled = false;
+  }
+});
+
+function poll(){
+  clearTimeout(state.timer);
+  fetch('/api/progress/' + state.job).then(r => r.json()).then(j => {
+    if(j.error){ showErr(j.error); el.dl.disabled = false; return; }
+    el.barFill.style.width = (j.percent || 0) + '%';
+    const pct = (j.percent || 0).toFixed(0) + '%';
+    if(j.status === 'downloading'){
+      el.stText.textContent = 'بننزّل' + (j.speed ? ' · ' + fmtBytes(j.speed) + '/ث' : '');
+      el.stPct.textContent = pct + (j.size ? ' من ' + fmtBytes(j.size) : '');
+      state.timer = setTimeout(poll, 800);
+    } else if(j.status === 'processing' || j.status === 'starting' || j.status === 'queued'){
+      el.stText.textContent = j.status === 'processing' ? 'بنجهّز الملف (تحويل/دمج)…' : 'بنجهّز…';
+      el.stPct.textContent = j.status === 'processing' ? '' : pct;
+      state.timer = setTimeout(poll, 900);
+    } else if(j.status === 'done'){
+      el.barFill.style.width = '100%';
+      el.stText.innerHTML = '<span class="ok">خلص ✓</span>';
+      el.stPct.textContent = fmtBytes(j.size);
+      el.save.href = '/api/file/' + state.job;
+      el.save.textContent = 'احفظ الملف على الجهاز' + (j.filename ? ' (' + j.filename + ')' : '');
+      el.save.classList.remove('hidden');
+      el.afterHint.classList.remove('hidden');
+      el.dl.disabled = false;
+      window.location.href = '/api/file/' + state.job;
+    } else if(j.status === 'error'){
+      showErr(j.error || 'حصلت مشكلة.');
+      el.dl.disabled = false;
+      el.stText.textContent = 'مكتملش';
+    }
+  }).catch(() => { state.timer = setTimeout(poll, 1500); });
+}
+</script>
+</body>
+</html>
